@@ -2,13 +2,13 @@
 
 default url: `http://localhost:8000/`
 
-| [Uranus](#Uranus)            | [Wallet](#Wallet)                                  | [BlockChain](#BlockChain)                | [TxPool](#TxPool)                      |
+| [Uranus](#uranus)            | [Wallet](#wallet)                                  | [BlockChain](#blockchain)                | [TxPool](#txpool)                      |
 | :--------------------------- | :-----------------------------------------------  | :---------------------------------- | :--------------------------------------- |
-| [SignAndSendTransaction](#Uranus_SignAndSendTransaction)    | [NewAccount](#Wallet_NewAccount)                 | [GetBlockByHeight](#BlockChain_GetBlockByHeight)         | [Content](#TxPool_Content)         | 
-|  [SendRawTransaction](#Uranus_SendRawTransaction)   | [Delete](#Wallet_Delete)                 | [GetBlockByHash](#BlockChain_GetBlockByHash)         | [Status](#TxPool_Status)         | 
-| [GetBalance](#Uranus_GetBalance)    | [Update](#Wallet_Update)                 | [GetTransactionByHash](#BlockChain_GetTransactionByHash)         |          | 
-| [GetNonce](#Uranus_getNonce)    | [Accounts](#Wallet_Accounts)                 | [GetTransactionReceipt](#BlockChain_GetTransactionReceipt)         |        | 
-| [getCode](#Uranus_getCode)    | [ImportRawKey](#Wallet_ImportRawKey)                 |     |         | 
+| [SignAndSendTransaction](#uranus_signandsendtransaction)    | [NewAccount](#wallet_newaccount)                 | [GetBlockByHeight](#blockchain_getblockbyheight)         | [Content](#txpool_content)         | 
+|  [SendRawTransaction](#uranus_sendrawtransaction)   | [Delete](#wallet_delete)                 | [GetBlockByHash](#blockchain_getblockbyhash)         | [Status](#txpool_status)         | 
+| [GetBalance](#uranus_getbalance)    | [Update](#wallet_update)                 | [GetTransactionByHash](#blockchain_gettransactionbyhash)         |          | 
+| [GetNonce](#uranus_getnonce)    | [Accounts](#wallet_accounts)                 | [GetTransactionReceipt](#blockchain_gettransactionreceipt)         |        | 
+| [GetCode](#uranus_getcode)    | [ImportRawKey](#wallet_importrawkey)                 |     |         | 
 
 
 ## Uranus
@@ -96,7 +96,7 @@ Returns nonce at a given address.
 
 args: 
 
-see [GetBalance](#Uranus_GetBalance) args
+see [GetBalance](#uranus_getbalance) args
 
 curl: 
 ```
@@ -120,7 +120,7 @@ Returns code at a given address.
 
 args :
 
-see [GetBalance](#Uranus_GetBalance) args
+see [GetBalance](#uranus_getbalance) args
 
 curl: 
 
@@ -267,7 +267,7 @@ Returns a block info by block height.
 
 args :
 
-- BlockHeight: see [GetBalance](#Uranus_GetBalance) args blockHeight
+- BlockHeight: see [GetBalance](#uranus_getbalance) args blockHeight
 - FullTx: if true ,return block all transaction info ,else only return transaction hash
 
 curl: 
@@ -322,10 +322,11 @@ Returns a block info by block Hash.
 args:
 
 - BlockHash: block Hash
-- FullTx: see [GetBlockByHeight](#BlockChain_GetBlockByHeight) args FullTx
+- FullTx: see [GetBlockByHeight](#blockchain_getblockbyheight) args FullTx
 
 curl: 
-```curl -X POST -d '{"id": 1, "method": "BlockChain.GetBlockByHash", "params": [{"BlockHash":"0x000010017413ef42e7542b3693f69e918dc8cdc18ac83c621d40d73fdda7756c","FullTX":false}]}' http://localhost:8000
+```
+curl -X POST -d '{"id": 1, "method": "BlockChain.GetBlockByHash", "params": [{"BlockHash":"0x000010017413ef42e7542b3693f69e918dc8cdc18ac83c621d40d73fdda7756c","FullTX":false}]}' http://localhost:8000
 ```
 
 result: 
