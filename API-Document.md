@@ -100,7 +100,7 @@ see [GetBalance](#uranus_getbalance) args
 
 curl: 
 ```
-curl -X POST -d '{"id": 1, "method": "Uranus.Nonce", "params": [{"Address":"0xFa9DbC22324b7052372f0DE718aBc1BAFf5Afa7c","BlockHeight":-1}]}' http://localhost:8000
+curl -X POST -d '{"id": 1, "method": "Uranus.GetNonce", "params": [{"Address":"0xFa9DbC22324b7052372f0DE718aBc1BAFf5Afa7c","BlockHeight":-1}]}' http://localhost:8000
 ```
 
 result: 
