@@ -5,7 +5,7 @@ default url: `http://localhost:8000/`
 | [Uranus](#uranus)            | [Wallet](#wallet)                                  | [BlockChain](#blockchain)                | [TxPool](#txpool)                      |
 | :--------------------------- | :-----------------------------------------------  | :---------------------------------- | :--------------------------------------- |
 | [SignAndSendTransaction](#uranus_signandsendtransaction)    | [NewAccount](#wallet_newaccount)                 | [GetBlockByHeight](#blockchain_getblockbyheight)         | [Content](#txpool_content)         | 
-|  [SendRawTransaction](#uranus_sendrawtransaction)   | [Delete](#wallet_delete)                 | [GetBlockByHash](#blockchain_getblockbyhash)         | [Status](#txpool_status)         | 
+| [SendRawTransaction](#uranus_sendrawtransaction)   | [Delete](#wallet_delete)                 | [GetBlockByHash](#blockchain_getblockbyhash)         | [Status](#txpool_status)         | 
 | [GetBalance](#uranus_getbalance)    | [Update](#wallet_update)                 | [GetTransactionByHash](#blockchain_gettransactionbyhash)         |          | 
 | [GetNonce](#uranus_getnonce)    | [Accounts](#wallet_accounts)                 | [GetTransactionReceipt](#blockchain_gettransactionreceipt)         |        | 
 | [GetCode](#uranus_getcode)    | [ImportRawKey](#wallet_importrawkey)                 |     |         | 
@@ -52,7 +52,7 @@ args:
 
 curl: 
 ```
-curl -X POST -d '{"id": 1, "method": "Wallet.NewAccount", "params": ["0xd46e8dd67c5d32be8d46e8dd67c5d32be8058bb8eb970870f072445675058bb8eb970870f072445675"]}' http://localhost:8000
+curl -X POST -d '{"id": 1, "method": "Wallet.SendRawTransaction", "params": ["0xd46e8dd67c5d32be8d46e8dd67c5d32be8058bb8eb970870f072445675058bb8eb970870f072445675"]}' http://localhost:8000
 ````
 
 
