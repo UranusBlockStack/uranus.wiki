@@ -9,6 +9,7 @@ default url: `http://localhost:8000/`
 | [GetBalance](#uranus_getbalance)    | [Update](#wallet_update)                 | [GetTransactionByHash](#blockchain_gettransactionbyhash)         |          | 
 | [GetNonce](#uranus_getnonce)    | [Accounts](#wallet_accounts)                 | [GetTransactionReceipt](#blockchain_gettransactionreceipt)         |        | 
 | [GetCode](#uranus_getcode)    | [ImportRawKey](#wallet_importrawkey)                 |     |         | 
+| [Call](#uranus_call)    |                |     |         | 
 
 
 ## Uranus
@@ -20,7 +21,7 @@ Creates new transaction or a contract creation And signed transaction.
 args:
  
  - From: sender address
- - To: recipient adders
+ - To: recipient address
  - Gas: exectue transaction spend fuel
  - GasPrice: fuel price
  - Value: transfer amount
@@ -137,6 +138,30 @@ result:
 	"error": null
 }
 ```
+
+### Uranus_Call
+
+Executes the given transaction on the state for the given block number.
+
+args:
+
+- From: sender address.
+- To: recipient address.
+- Gas: Integer of the gas provided for the transaction execution. uranus_call consumes zero gas, but this parameter may be needed by some executions.
+- Gasprice: Integer of the gasPrice used for each paid gas.
+- Value: Integer of the value sent with this transaction.
+- Data: Hash of the method signature and encoded parameters. For details see [Ethereum Contract ABI](https://github.com/ethereum/wiki/wiki/Ethereum-Contract-ABI)
+
+curl:
+```
+curl -X POST -d '{"id": 1, "method": "Uranus.Call", "params": [{"From": "0xfF38733Cc8433a6Ad934908525488423Bd7008ca","To":"0xF22469188Fe0dF43E74561C23f5d2A959Cd74E9c","Gas": "0x9f759", "GasPrice": "0x9184e72a000", "Data": "0x6d4ce63c","BlockHeight":-1}]}' http://localhost:8000
+```
+
+result:
+```
+{"id":1,"result":"0x000000000000000000000000000000000000000000000000000000000000000a","error":null}
+```
+
 
 ## Wallet
 
