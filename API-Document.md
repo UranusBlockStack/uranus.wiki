@@ -8,9 +8,10 @@ default url: `http://localhost:8000/`
 | [SendRawTransaction](#uranus_sendrawtransaction)			| [Delete](#wallet_delete)				| [GetBlockByHash](#blockchain_getblockbyhash)         | [Status](#txpool_status)         | [RemovePeer](#admin_removepeer)         | [Stop](#miner_stop)         | [GetVoters](#dpos_getvoters)         | 
 | [GetBalance](#uranus_getbalance)							| [Update](#wallet_update)				| [GetTransactionByHash](#blockchain_gettransactionbyhash)         |          | [Peers](#admin_peers)         | [SetCoinbase](#miner_setcoinbase)         | [GetCandidates](#dpos_getcandidates)         | 
 | [GetNonce](#uranus_getnonce)								| [Accounts](#wallet_accounts)			| [GetTransactionReceipt](#blockchain_gettransactionreceipt)         |        | [NodeInfo](#admin_nodeinfo)         |       |[GetDelegators](#dpos_getdelegators)         | 
-| [GetCode](#uranus_getcode)								| [ImportRawKey](#wallet_importrawkey)	|     |         |  ||[GetConfirmedBlockNumber](#dpos_getconfirmedblocknumber)	|
-| [Call](#uranus_call)										| [ExportRawKey](#wallet_exportrawkey)	|     |         |  ||[GetBFTConfirmedBlockNumber](#dpos_getbftconfirmedblocknumber)	|
-| [SuggestGasPrice](#uranus_suggestgasprice)										|               						|     |         | 
+| [GetCode](#uranus_getcode)								| [ImportRawKey](#wallet_importrawkey)	|     |         |  ||[GetVoterInfo](#dpos_getvoterinfo)	|
+| [Call](#uranus_call)										| [ExportRawKey](#wallet_exportrawkey)	|     |         |  ||[GetConfirmedBlockNumber](#dpos_getconfirmedblocknumber)	|
+| [SuggestGasPrice](#uranus_suggestgasprice)										|          		|     |     |    |  |[GetBFTConfirmedBlockNumber](#dpos_getbftconfirmedblocknumber)	|
+
               						
 
 
@@ -874,6 +875,34 @@ result:
 	"error": null
 }
 ```
+
+### Dpos_GetVoterInfo
+
+ Retrieves voter info at specified block.
+
+args:
+
+- Delegator: Delegator address.
+- BlockHeight:see [GetBalance](#uranus_getbalance) BlockHeight args
+
+curl: 
+```
+curl -X POST -d '{"id": 1, "method": "Dpos.GetVoterInfo", "params": [{"BlockHeight":"latest","Delegator":"0x64378Ae5fed6f36E3759BCE3616e3250B27cE033"}]}' http://localhost:8000
+```
+
+result: 
+```
+{
+	"id": 1,
+	"result": {
+		"lockedBalance": "0x2b5e3af16b1880000",
+		"timestamp": "0x1572fe012469636e",
+		"candidates": ["0x64378ae5fed6f36e3759bce3616e3250b27ce033"]
+	},
+	"error": null
+}
+```
+
 
 ### Dpos_GetConfirmedBlockNumber
 
