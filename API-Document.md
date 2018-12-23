@@ -2,14 +2,17 @@
 
 default url: `http://localhost:8000/`
 
-| [Uranus](#uranus)            | [Wallet](#wallet)                                  | [BlockChain](#blockchain)                | [TxPool](#txpool)                      |
-| :--------------------------- | :-----------------------------------------------  | :---------------------------------- | :--------------------------------------- |
-| [SignAndSendTransaction](#uranus_signandsendtransaction)    | [NewAccount](#wallet_newaccount)                 | [GetBlockByHeight](#blockchain_getblockbyheight)         | [Content](#txpool_content)         | 
-| [SendRawTransaction](#uranus_sendrawtransaction)   | [Delete](#wallet_delete)                 | [GetBlockByHash](#blockchain_getblockbyhash)         | [Status](#txpool_status)         | 
-| [GetBalance](#uranus_getbalance)    | [Update](#wallet_update)                 | [GetTransactionByHash](#blockchain_gettransactionbyhash)         |          | 
-| [GetNonce](#uranus_getnonce)    | [Accounts](#wallet_accounts)                 | [GetTransactionReceipt](#blockchain_gettransactionreceipt)         |        | 
-| [GetCode](#uranus_getcode)    | [ImportRawKey](#wallet_importrawkey)                 |     |         | 
-| [Call](#uranus_call)    |                |     |         | 
+| [Uranus](#uranus)| [Wallet](#wallet) | [BlockChain](#blockchain) | [TxPool](#txpool) |[Admin](#admin)|[Miner](#miner)|[Dpos](#dpos)|
+| :----------------| :-----------------| :-------------------------| :-----------------|:--------------|:--------------|:-------------|
+| [SignAndSendTransaction](#uranus_signandsendtransaction)	| [NewAccount](#wallet_newaccount)		| [GetBlockByHeight](#blockchain_getblockbyheight)         | [Content](#txpool_content)         | [AddPeer](#admin_addpeer)         | [Start](#miner_start)         | [GetValidators](#dpos_getvalidators)         | 
+| [SendRawTransaction](#uranus_sendrawtransaction)			| [Delete](#wallet_delete)				| [GetBlockByHash](#blockchain_getblockbyhash)         | [Status](#txpool_status)         | [RemovePeer](#admin_removepeer)         | [Stop](#miner_stop)         | [GetVoters](#dpos_getvoters)         | 
+| [GetBalance](#uranus_getbalance)							| [Update](#wallet_update)				| [GetTransactionByHash](#blockchain_gettransactionbyhash)         |          | [Peers](#admin_peers)         | [SetCoinbase](#miner_setcoinbase)         | [GetCandidates](#dpos_getcandidates)         | 
+| [GetNonce](#uranus_getnonce)								| [Accounts](#wallet_accounts)			| [GetTransactionReceipt](#blockchain_gettransactionreceipt)         |        | [NodeInfo](#admin_nodeinfo)         |       |[GetDelegators](#dpos_getdelegators)         | 
+| [GetCode](#uranus_getcode)								| [ImportRawKey](#wallet_importrawkey)	|     |         |  ||[GetConfirmedBlockNumber](#dpos_getconfirmedblocknumber)	|
+| [Call](#uranus_call)										| [ExportRawKey](#wallet_exportrawkey)	|     |         |  ||[GetBFTConfirmedBlockNumber](#dpos_getbftconfirmedblocknumber)	|
+| [SuggestGasPrice](#uranus_suggestgasprice)										|               						|     |         | 
+              						
+
 
 
 ## Uranus
@@ -19,7 +22,7 @@ default url: `http://localhost:8000/`
 Creates new transaction or a contract creation And signed transaction.
 
 args:
- 
+ - Type: transaction type (Binary,LoginCandidate,LogoutCandidate,Delegate,UnDelegate,Redeem) 
  - From: sender address
  - To: recipient address
  - Gas: exectue transaction spend fuel
@@ -31,7 +34,7 @@ args:
 curl:
 
 ```
-curl -X POST -d '{"id": 1, "method": "Uranus.SignAndSendTransaction", "params": [{"From": "0xFa9DbC22324b7052372f0DE718aBc1BAFf5Afa7c","To": "0xd46e8dd67c5d32be8058bb8eb970870f07244567","Gas": "0x76c0", "GasPrice": "0x9184e72a000","Value": "0x9184e72a", "Data": "0xd46e8dd67c5d32be8d46e8dd67c5d32be8058bb8eb970870f072445675058bb8eb970870f072445675","Passphrase":"coinbase"}]}' http://localhost:8000
+curl -X POST -d '{"id": 1, "method": "Uranus.SignAndSendTransaction", "params": [{"From": "0xFa9DbC22324b7052372f0DE718aBc1BAFf5Afa7c","Tos": ["0xd46e8dd67c5d32be8058bb8eb970870f07244567"],"Gas": "0x76c0", "GasPrice": "0x9184e72a000","Value": "0x9184e72a", "Data": "0xd46e8dd67c5d32be8d46e8dd67c5d32be8058bb8eb970870f072445675058bb8eb970870f072445675","Passphrase":"coinbase"}]}' http://localhost:8000
 ```
 
 result: 
@@ -74,12 +77,17 @@ Returns balance at a given address.
 args:
 
 - Address: account address.
-- BlockHeight: if BlockHeight == -2, get miner pending block, BlockHeight == -1,get the Last block, BlockHeight >=0 ,get the same height of block.
+- BlockHeight: The following options are possible for the defaultBlock parameter:
+
+	- HEX String - an integer block number
+	- String "earliest" for the earliest/genesis block
+	- String "latest" - for the latest mined block
+	- String "pending" - for the pending state/transactions
 
 curl: 
 
 ```
-curl -X POST -d '{"id": 1, "method": "Uranus.GetBalance", "params": [{"Address":"0xFa9DbC22324b7052372f0DE718aBc1BAFf5Afa7c","BlockHeight":-1}]}' http://localhost:8000
+curl -X POST -d '{"id": 1, "method": "Uranus.GetBalance", "params": [{"Address":"0xFa9DbC22324b7052372f0DE718aBc1BAFf5Afa7c","BlockHeight":"latest"}]}' http://localhost:8000
 ```
 
 result: 
@@ -101,7 +109,7 @@ see [GetBalance](#uranus_getbalance) args
 
 curl: 
 ```
-curl -X POST -d '{"id": 1, "method": "Uranus.GetNonce", "params": [{"Address":"0xFa9DbC22324b7052372f0DE718aBc1BAFf5Afa7c","BlockHeight":-1}]}' http://localhost:8000
+curl -X POST -d '{"id": 1, "method": "Uranus.GetNonce", "params": [{"Address":"0xFa9DbC22324b7052372f0DE718aBc1BAFf5Afa7c","BlockHeight":"latest"}]}' http://localhost:8000
 ```
 
 result: 
@@ -126,7 +134,7 @@ see [GetBalance](#uranus_getbalance) args
 curl: 
 
 ```
-curl -X POST -d '{"id": 1, "method": "Uranus.GetCode", "params": [{"Address":"0xFa9DbC22324b7052372f0DE718aBc1BAFf5Afa7c","BlockHeight":-1}]}' http://localhost:8000
+curl -X POST -d '{"id": 1, "method": "Uranus.GetCode", "params": [{"Address":"0xFa9DbC22324b7052372f0DE718aBc1BAFf5Afa7c","BlockHeight":"latest"}]}' http://localhost:8000
 
 ```
 
@@ -151,15 +159,40 @@ args:
 - Gasprice: Integer of the gasPrice used for each paid gas.
 - Value: Integer of the value sent with this transaction.
 - Data: Hash of the method signature and encoded parameters. For details see [Ethereum Contract ABI](https://github.com/ethereum/wiki/wiki/Ethereum-Contract-ABI)
+- BlockHeight:see [GetBalance](#uranus_getbalance) BlockHeight args
 
 curl:
 ```
-curl -X POST -d '{"id": 1, "method": "Uranus.Call", "params": [{"From": "0xfF38733Cc8433a6Ad934908525488423Bd7008ca","To":"0xF22469188Fe0dF43E74561C23f5d2A959Cd74E9c","Gas": "0x9f759", "GasPrice": "0x9184e72a000", "Data": "0x6d4ce63c","BlockHeight":-1}]}' http://localhost:8000
+curl -X POST -d '{"id": 1, "method": "Uranus.Call", "params": [{"From": "0xfF38733Cc8433a6Ad934908525488423Bd7008ca","To":["0xF22469188Fe0dF43E74561C23f5d2A959Cd74E9c"],"Gas": "0x9f759", "GasPrice": "0x9184e72a000", "Data": "0x6d4ce63c","BlockHeight":"latest"}]}' http://localhost:8000
 ```
 
 result:
 ```
 {"id":1,"result":"0x000000000000000000000000000000000000000000000000000000000000000a","error":null}
+```
+
+### Uranus_SuggestGasPrice
+
+Returns node send transaction suggest gas price
+
+args :
+
+- no need args
+
+curl: 
+
+```
+curl -X POST -d '{"id": 1, "method": "Uranus.SuggestGasPrice", "params": []}' http://localhost:8000
+
+```
+
+result: 
+```
+{
+	"id": 1,
+	"result": "0x430e23400",
+	"error": null
+}
 ```
 
 
@@ -283,6 +316,30 @@ result:
 }
 ```
 
+### Wallet_ExportRawKey
+
+Export a Pravite key as hex.
+
+args:
+
+ - Address: address hex
+ - Passphrase: generate account passphrase
+
+curl: 
+
+```
+curl -X POST -d '{"id": 1, "method": "Wallet.ExportRawKey", "params": [{"Address":"0x9fb7a173e6b3eabeacb946c211a8954393707490","Passphrase":"123456"}]}' http://localhost:8000
+```
+
+result: 
+```
+{
+	"id": 1,
+	"result": "96fb43f02b947d9049c0e0d7e2ac471fb07c3c7ee00fd9f1b5c37eadd4c20148",
+	"error": null
+}
+```
+
 
 ## BlockChain
 
@@ -297,7 +354,7 @@ args :
 
 curl: 
 ```
-curl -X POST -d '{"id": 1, "method": "BlockChain.GetBlockByHeight", "params": [{"BlockHeight":8,"FullTX":false}]}' http://localhost:8000
+curl -X POST -d '{"id": 1, "method": "BlockChain.GetBlockByHeight", "params": [{"BlockHeight":"0x1","FullTX":false}]}' http://localhost:8000
 ```
 
 
@@ -323,13 +380,14 @@ result:
 		"transactions": [{
 			"blockHash": "0x000010017413ef42e7542b3693f69e918dc8cdc18ac83c621d40d73fdda7756c",
 			"blockHeight": "0x8",
+			"type":"0x0",
 			"from": "0x210f48c05511dd64da1f46f9163d2e2c75bba988",
 			"gas": "0x76c0",
 			"gasPrice": "0x9184e72a000",
 			"hash": "0x266f00801f59cf7036b62be91fa9064f6017ccf22d4fbc8196fd6ccc708bd7d6",
 			"input": "0xd46e8dd67c5d32be8d46e8dd67c5d32be8058bb8eb970870f072445675058bb8eb970870f072445675",
 			"nonce": "0x0",
-			"to": "0xd46e8dd67c5d32be8058bb8eb970870f07244567",
+			"tos": ["0xd46e8dd67c5d32be8058bb8eb970870f07244567"],
 			"transactionIndex": "0x0",
 			"value": "0x9184e72a",
 			"signature": "0xd9f262752b404651a581933af6aaeb2b43f682d9229eca2cbdc07e3b8b5367d97992571033155d792396424e77124fd98b79415dc3ca1c9f46bf1f9e1cbac5c900"
@@ -401,13 +459,14 @@ result:
 	"result": {
 		"blockHash": "0x000010017413ef42e7542b3693f69e918dc8cdc18ac83c621d40d73fdda7756c",
 		"blockHeight": "0x8",
+		"type":"0x0",
 		"from": "0x210f48c05511dd64da1f46f9163d2e2c75bba988",
 		"gas": "0x76c0",
 		"gasPrice": "0x9184e72a000",
 		"hash": "0x266f00801f59cf7036b62be91fa9064f6017ccf22d4fbc8196fd6ccc708bd7d6",
 		"input": "0xd46e8dd67c5d32be8d46e8dd67c5d32be8058bb8eb970870f072445675058bb8eb970870f072445675",
 		"nonce": "0x0",
-		"to": "0xd46e8dd67c5d32be8058bb8eb970870f07244567",
+		"tos": ["0xd46e8dd67c5d32be8058bb8eb970870f07244567"],
 		"transactionIndex": "0x0",
 		"value": "0x9184e72a",
 		"signature": "0xd9f262752b404651a581933af6aaeb2b43f682d9229eca2cbdc07e3b8b5367d97992571033155d792396424e77124fd98b79415dc3ca1c9f46bf1f9e1cbac5c900"
@@ -475,13 +534,14 @@ result:
 				"0": {
 					"blockHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
 					"blockHeight": null,
+					"type":"0x0",
 					"from": "0xfa9dbc22324b7052372f0de718abc1baff5afa7c",
 					"gas": "0x76c0",
 					"gasPrice": "0x9184e72a000",
 					"hash": "0x3f0a6e187d39abcad295d0c98076678067d5c38ddcad3e99a3c06dde9a925227",
 					"input": "0xd46e8dd67c5d32be8d46e8dd67c5d32be8058bb8eb970870f072445675058bb8eb970870f072445675",
 					"nonce": "0x0",
-					"to": "0xd46e8dd67c5d32be8058bb8eb970870f07244567",
+					"tos": ["0xd46e8dd67c5d32be8058bb8eb970870f07244567"],
 					"transactionIndex": "0x0",
 					"value": "0x9184e72a",
 					"signature": "0xc643850705de00ae2a593c13b28f71842d7fcf151b8abfaa2d0e5010120fc39476917fe8215975bba564090949d49641bd8a645ad0662df77df2290f643a911101"
@@ -518,3 +578,346 @@ result:
 	"error": null
 }
 ```
+
+
+## Admin
+
+### Admin_AddPeer
+
+Returns TxPool transaction numbers.
+
+args:
+
+- url:peer url string. 
+
+curl: 
+```
+curl -X POST -d '{"id": 1, "method": "Admin.AddPeer", "params": ["enode://44f62d3728e1636f8a589e68b430015c82cd5b39735c483c84c5cfd0404a929f6e7fe93834d9dbb420911a841a9ab31c596f1c8378a94340ae0d8e333b038fd1@127.0.0.1:7080"]}' http://localhost:8000
+```
+
+result: 
+```
+{
+	"id": 1,
+	"result": true,
+	"error": null
+}
+```
+
+
+
+### Admin_RemovePeer
+
+Disconnects from a a remote node if the connection exists
+
+args:
+
+- url:peer url string. 
+
+curl: 
+```
+curl -X POST -d '{"id": 1, "method": "Admin.RemovePeer", "params": ["enode://44f62d3728e1636f8a589e68b430015c82cd5b39735c483c84c5cfd0404a929f6e7fe93834d9dbb420911a841a9ab31c596f1c8378a94340ae0d8e333b038fd1@127.0.0.1:7080"]}' http://localhost:8000
+
+```
+
+result: 
+```
+{
+	"id": 1,
+	"result": true,
+	"error": null
+}
+```
+
+### Admin_Peers
+
+Retrieves all the information we know about each individual peer at the protocol granularity.
+
+args:
+
+no need args
+
+curl: 
+```
+curl -X POST -d '{"id": 1, "method": "Admin.Peers", "params": []}' http://localhost:8000
+```
+
+result: 
+
+```
+{
+	"id": 1,
+	"result": [{
+		"id": "44f62d3728e1636f8a589e68b430015c82cd5b39735c483c84c5cfd0404a929f6e7fe93834d9dbb420911a841a9ab31c596f1c8378a94340ae0d8e333b038fd1",
+		"name": "Peer 44f62d3728e1636f(127.0.0.1:7080)",
+		"caps": null,
+		"network": {
+			"localAddress": "127.0.0.1:37268",
+			"remoteAddress": "127.0.0.1:7080"
+		},
+		"protocols": {
+			"uransus": {
+				"version": 1,
+				"difficulty": 1000000,
+				"head": "0x749432a8195e9269b14dd5a3cc59b1c84733b4a85a43e35891080c6c085838ac"
+			}
+		}
+	}],
+	"error": null
+}
+```
+
+
+### Admin_NodeInfo
+
+Retrieves all the information we know about the host node at the protocol granularity.
+
+args:
+
+no need args
+
+curl: 
+```
+curl -X POST -d '{"id": 1, "method": "Admin.NodeInfo", "params": []}' http://localhost:8000
+```
+
+result: 
+
+```
+{
+	"id": 1,
+	"result": {
+		"id": "18e87f8139606ace8a589ebbd8ed7bcbb9a451421bfc2f674318b31989f02cc0b6cb00b7cb487e74f58b83ef15c3faf5837d9c424aa436fd0e445429f8929af9",
+		"name": "",
+		"enode": "enode://18e87f8139606ace8a589ebbd8ed7bcbb9a451421bfc2f674318b31989f02cc0b6cb00b7cb487e74f58b83ef15c3faf5837d9c424aa436fd0e445429f8929af9@[::]:7090",
+		"ip": "::",
+		"ports": {
+			"discovery": 7090,
+			"listener": 7090
+		},
+		"listenAddr": "[::]:7090",
+		"protocols": {
+			"uransus": {
+				"difficulty": 1003803,
+				"genesis": "0x57e5168db7a5d6b70075fbdc19cd1bfdfbd643dccf1654e4c8a101f9879d4de4",
+				"head": "0x45b8cb4db1809903b95f791dbaedaa233dc823d41e7918a358e548a24cfa6c7a"
+			}
+		}
+	},
+	"error": null
+}
+```
+
+
+
+## Miner
+
+### Miner_Start
+
+Start the miner.
+
+args:
+
+no need args
+
+curl: 
+```
+curl -X POST -d '{"id": 1, "method": "Miner.Start", "params": []}' http://localhost:8000
+```
+
+result: 
+```
+{
+	"id": 1,
+	"result": true,
+	"error": null
+}
+```
+
+
+### Miner_Stop
+
+Stop the miner.
+
+args:
+
+no need args
+
+curl: 
+```
+curl -X POST -d '{"id": 1, "method": "Miner.Stop", "params": []}' http://localhost:8000
+```
+
+result: 
+```
+{
+	"id": 1,
+	"result": true,
+	"error": null
+}
+```
+
+### Miner_SetCoinbase
+
+Stop the miner.
+
+args:
+
+- Address:coinbase address.
+
+curl: 
+```
+curl -X POST -d '{"id": 1, "method": "Miner.SetCoinbase", "params": ["0xd46e8dd67c5d32be8058bb8eb970870f07244567"]}' http://localhost:8000
+```
+
+result: 
+```
+{
+	"id": 1,
+	"result": true,
+	"error": null
+}
+```
+
+
+
+## Dpos
+
+### Dpos_GetValidators
+
+Retrieves the list of the validators at specified block.
+
+args:
+
+- BlockHeight:see [GetBalance](#uranus_getbalance) BlockHeight args
+
+curl: 
+```
+curl -X POST -d '{"id": 1, "method": "Dpos.GetValidators", "params": ["latest"]}' http://localhost:8000
+```
+
+result: 
+```
+{
+	"id": 1,
+	"result": ["0x970e8128ab834e8eac17ab8e3812f010678cf791"],
+	"error": null
+}
+```
+
+### Dpos_GetVoters
+Retrieves the list of the voters at specified block
+
+args:
+
+- BlockHeight:see [GetBalance](#uranus_getbalance) BlockHeight args
+
+curl: 
+```
+curl -X POST -d '{"id": 1, "method": "Dpos.GetVoters", "params": ["latest"]}' http://localhost:8000
+
+```
+
+result: 
+```
+{
+	"id": 1,
+	"result": {
+		"0x970e8128ab834e8eac17ab8e3812f010678cf791": "0x0"
+	},
+	"error": null
+}
+```
+
+### Dpos_GetCandidates
+
+Retrieves the list of the candidate at specified block
+
+args:
+
+- BlockHeight:see [GetBalance](#uranus_getbalance) BlockHeight args
+
+curl: 
+```
+curl -X POST -d '{"id": 1, "method": "Dpos.GetCandidates", "params": ["latest"]}' http://localhost:8000
+
+```
+
+result: 
+```
+{
+	"id": 1,
+	"result": ["0x970e8128ab834e8eac17ab8e3812f010678cf791"],
+	"error": null
+}
+```
+
+### Dpos_GetDelegators
+
+Retrieves the list of the delegators of specified candidate at specified block
+
+args:
+
+- Candidate: Candidate address.
+- BlockHeight:see [GetBalance](#uranus_getbalance) BlockHeight args
+
+curl: 
+```
+curl -X POST -d '{"id": 1, "method": "Dpos.GetDelegators", "params": [{"BlockHeight":"latest","Candidate":"0x970e8128ab834e8eac17ab8e3812f010678cf791"}]}' http://localhost:8000
+```
+
+result: 
+```
+{
+	"id": 1,
+	"result": ["0x970e8128ab834e8eac17ab8e3812f010678cf791"],
+	"error": null
+}
+```
+
+### Dpos_GetConfirmedBlockNumber
+
+Retrieves the bft latest irreversible block
+
+args:
+
+no need args
+
+curl: 
+```
+curl -X POST -d '{"id": 1, "method": "Dpos.GetConfirmedBlockNumber", "params": []}' http://localhost:8000
+```
+
+result: 
+```
+{
+	"id": 1,
+	"result": "0x3779",
+	"error": null
+}
+```
+
+
+### Dpos_GetBFTConfirmedBlockNumber
+
+Retrieves the bft latest irreversible block
+
+args:
+
+no need args
+
+curl: 
+```
+curl -X POST -d '{"id": 1, "method": "Dpos.GetBFTConfirmedBlockNumber", "params": []}' http://localhost:8000
+```
+
+result: 
+```
+{
+	"id": 1,
+	"result": "0x3966",
+	"error": null
+}
+```
+
+
